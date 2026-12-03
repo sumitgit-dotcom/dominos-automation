@@ -1,0 +1,16 @@
+# Compiled classes & Maven build outputs
+target/
+bin/
+
+# Screenshots & local test artifacts
+screenshots/
+
+# Eclipse IDE files
+.classpath
+.project
+.settings/
+
+# OS & log files
+*.log
+.DS_Store
+Thumbs.db
