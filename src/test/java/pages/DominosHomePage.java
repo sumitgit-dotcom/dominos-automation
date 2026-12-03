@@ -1,11 +1,6 @@
 package pages;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -17,59 +12,60 @@ public class DominosHomePage {
 
     private final WebDriver driver;
     private final WebDriverWait wait;
-    private final By clickableSelector =
-            By.cssSelector("a[href], button, [role='link'], [role='button']");
+
+    // Common / static locators
+    private final By ourMenuLink = By.xpath("//a[normalize-space()='OUR MENU']");
 
     public DominosHomePage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
+    // Dynamic locator builders for reusable actions
+    private By categoryLocator(String categoryName) {
+        return By.xpath("//span[contains(normalize-space(),'" + categoryName + "')]");
+    }
+
+    private By itemLocator(String itemName) {
+        return By.xpath("//span[normalize-space()='" + itemName + "']");
+    }
+
+    private By orderNowForItem(String itemName) {
+        return By.xpath("//span[normalize-space()='" + itemName + "']/ancestor::*[self::div or self::li][contains(@class,'card') or position()<=6]//button[normalize-space()='Order Now']");
+    }
+
     public void open(String url) {
         driver.get(url);
         wait.until(d -> "complete".equals(
                 ((JavascriptExecutor) d).executeScript("return document.readyState")));
-        wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
-
-        System.out.println("Loaded URL: " + driver.getCurrentUrl());
-        System.out.println("Page Title: " + driver.getTitle());
     }
 
-    public List<String> getClickableLinks() {
-        List<WebElement> candidates = driver.findElements(clickableSelector);
-        Set<String> uniqueEntries = new LinkedHashSet<>();
+    public void clickOurMenu() {
+        clickElement(ourMenuLink);
+    }
 
-        for (WebElement el : candidates) {
-            if (!el.isDisplayed() || !el.isEnabled()) {
-                continue;
-            }
+    public void selectCategory(String categoryName) {
+        clickElement(categoryLocator(categoryName));
+    }
 
-            String tag = el.getTagName().toLowerCase();
-            String href = el.getAttribute("href");
+    public void focusItem(String itemName) {
+        WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(itemLocator(itemName)));
+        scrollIntoView(el);
+    }
 
-            if ("a".equals(tag)) {
-                if (href == null || href.trim().isEmpty()
-                        || href.trim().startsWith("javascript:")
-                        || "#".equals(href.trim())) {
-                    continue;
-                }
-            }
+    public void clickOrderNow(String itemName) {
+        // Fallback to your specific section locator if needed
+        clickElement(orderNowForItem(itemName));
+    }
 
-            String label = el.getText().trim();
-            if (label.isEmpty()) {
-                label = el.getAttribute("aria-label");
-                label = (label != null && !label.trim().isEmpty())
-                        ? label.trim()
-                        : "[" + tag + "]";
-            }
+    private void clickElement(By locator) {
+        WebElement el = wait.until(ExpectedConditions.elementToBeClickable(locator));
+        scrollIntoView(el);
+        el.click();
+    }
 
-            if (href != null && !href.trim().isEmpty()) {
-                uniqueEntries.add(label + " -> " + href.trim());
-            } else {
-                uniqueEntries.add(label + " (" + tag + ")");
-            }
-        }
-
-        return new ArrayList<>(uniqueEntries);
+    private void scrollIntoView(WebElement element) {
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", element);
     }
 }

@@ -1,80 +1,49 @@
 package stepDefinitions;
 
-import java.time.Duration;
-import java.util.List;
-
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 
 import base.BaseTest;
 import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import pages.DominosHomePage;
-import utils.ScreenshotUtil;
 
 public class DominosSteps {
 
-    private final String targetUrl =
-            "https://pizzaonline.dominos.co.in/jfl-discovery-ui/en/dt/home-guest/6585R?v=463762971";
-
+    private static final String MAIN_URL = "https://www.dominos.co.in/";
     private DominosHomePage homePage;
-    private List<String> clickableLinks;
-
-    private WebDriver getDriver() {
-        WebDriver driver = BaseTest.getDriver();
-        Assert.assertNotNull(driver, "WebDriver is null. Ensure Hooks (@Before) ran and glue includes 'hooks'.");
-        return driver;
-    }
 
     private DominosHomePage getHomePage() {
+        WebDriver driver = BaseTest.getDriver();
+        Assert.assertNotNull(driver, "WebDriver is not initialized. Check Hooks and glue.");
         if (homePage == null) {
-            homePage = new DominosHomePage(getDriver());
+            homePage = new DominosHomePage(driver);
         }
         return homePage;
     }
 
-    @Given("I launch the Chrome browser")
-    public void i_launch_the_chrome_browser() {
-        getDriver();
+    @Given("I open the Domino's main website")
+    public void i_open_the_dominos_main_website() {
+        getHomePage().open(MAIN_URL);
     }
 
-    @When("I navigate to the Domino's home page")
-    public void i_navigate_to_the_dominos_home_page() {
-        getHomePage().open(targetUrl);
+    @When("I click on OUR MENU in the header")
+    public void i_click_on_our_menu_in_the_header() {
+        getHomePage().clickOurMenu();
     }
 
-    @Then("I verify the page title is displayed")
-    public void i_verify_the_page_title_is_displayed() {
-        WebDriver driver = getDriver();
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        wait.until(d -> !d.getTitle().isEmpty());
-        System.out.println("Page Title: " + driver.getTitle());
-        System.out.println("Current URL: " + driver.getCurrentUrl());
-        ScreenshotUtil.captureScreenshot(driver, "dominos_home");
+    @When("I select the {string} category")
+    public void i_select_the_category(String categoryName) {
+        getHomePage().selectCategory(categoryName);
     }
 
-    @Then("I close the browser")
-    public void i_close_the_browser() {
-        // Handled in @After hook via BaseTest.quitDriver()
+    @When("I view the item {string}")
+    public void i_view_the_item(String itemName) {
+        getHomePage().focusItem(itemName);
     }
 
-    @Given("I am on the Domino's home page")
-    public void i_am_on_the_dominos_home_page() {
-        getHomePage().open(targetUrl);
-    }
-
-    @When("I collect all clickable links on the home page")
-    public void i_collect_all_clickable_links_on_the_home_page() {
-        clickableLinks = getHomePage().getClickableLinks();
-    }
-
-    @Then("I print all clickable links to the console")
-    public void i_print_all_clickable_links_to_the_console() {
-        System.out.println("Total unique clickable links found: " + clickableLinks.size());
-        for (int i = 0; i < clickableLinks.size(); i++) {
-            System.out.println((i + 1) + ". " + clickableLinks.get(i));
-        }
+    @When("I click Order Now for {string}")
+    public void i_click_order_now_for(String itemName) {
+        getHomePage().clickOrderNow(itemName);
     }
 }
